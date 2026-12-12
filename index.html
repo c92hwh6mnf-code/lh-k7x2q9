@@ -5,7 +5,7 @@
 <meta name="apple-mobile-web-app-title" content="Life HQ">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#ffffff">
-<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="apple-touch-icon" href="lifehq-icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
 <title>Life HQ</title>
 <meta name="claude:search" content="A minimalist personal operating system prototype for iPad. A paper-planner style personal organiser with a friendly Overview, today’s highlights, a week at a glance, a drag-and-drop weekly planner that respects work hours, focus mode, weekly reset, routines, personal memory and monthly reflection, an Inbox brain dump with one master task database (Inbox, Planned, All, Completed), Projects and Goals, a reading tracker. White and grey with a single red accent. Fictional sample data until you import your own calendar file.">
@@ -169,7 +169,7 @@ const tr=t=>`<div class="tr2"><button class="chk ${t.status=='done'?'on':''}" on
 function dsel(t,b){b=b??WK(S.w);const o=[0,1,2,3,4,5,6].map(i=>b+i);return `<select onchange="mv(${t.id},this.value)"><option value="">Unscheduled</option>${t.sched!=null&&!o.includes(t.sched)?`<option value="${t.sched}" selected>${fs(t.sched)}</option>`:''}${o.map(x=>`<option value="${x}" ${t.sched===x?'selected':''}>${fs(x)}</option>`).join('')}</select>`}
 
 function drop(e,o){e.preventDefault();const id=+e.dataTransfer.getData('text');if(id)mv(id,o)}
-function go(t){S.tab=t;S.rev=null;R();scrollTo(0,0)}function tgl(){S.ai=!S.ai;RA()}
+function go(t){if(t=='week'&&S.tab!='week')S.w=0;S.tab=t;S.rev=null;R();scrollTo(0,0)}function tgl(){S.ai=!S.ai;RA()}
 
 const isWe=o=>{const d=dt(o).getDay();return d==0||d==6};
 const slotOf=t=>t.slot||(t.sched==null?null:isWe(t.sched)?'anytime':'evening'),slotL=x=>({morning:'Morning',evening:'Evening',anytime:'Anytime',work:'During work hours'})[x]||'';
@@ -642,7 +642,7 @@ function setTf(k,v){S.tf[k]=v;R()}
 function gaps(){const e=evs(0).filter(x=>x.t!='all'),S0=480,E=1200,g=[];let c=S0;e.forEach(x=>{const s=mins(x.t);if(s-c>=60)g.push([c,s]);c=Math.max(c,s+x.d)});if(E-c>=60)g.push([c,E]);return g}
 function timeline(){const S0=480,W=720,pc=m=>(m-S0)/W*100,e=evs(0).filter(x=>x.t!='all');return `<div class="tl">${gaps().map(([a,b])=>`<div class="fr" style="left:${pc(a)}%;width:${pc(b)-pc(a)}%"><span>${hm(b-a)} free</span></div>`).join('')}${e.map(x=>`<div class="ev" style="left:${pc(mins(x.t))}%;width:${x.d/W*100}%"><b>${x.n}</b><span>${x.t}</span></div>`).join('')}</div><div class="hrs">${[8,10,12,14,16,18,20].map(h=>`<span style="left:${pc(h*60)}%">${h}:00</span>`).join('')}</div><div class="mut">${e.map(x=>x.t+' '+x.n).join(' · ')}</div>`}
 function V(){const t=S.tab;
-if(t=='ov'){const h=new Date().getHours(),g=h<12?'Good morning':h<18?'Good afternoon':'Good evening',td=todayL(),ap=evs(0).filter(e=>e.t!='all'&&e.cal!='Work'),L0=load(0),w=S.w,bd=AEV().filter(e=>e.a&&calOn(e)&&e.o>=WS&&e.o<=WS+6).length,ps=S.pris.map(T).filter(x=>x&&x.status!='done'),up=[];
+if(t=='ov'){const h=new Date().getHours(),g=h<12?'Good morning':h<18?'Good afternoon':'Good evening',td=todayL(),ap=evs(0).filter(e=>e.t!='all'&&e.cal!='Work'),L0=load(0),w=0,bd=AEV().filter(e=>e.a&&calOn(e)&&e.o>=WS&&e.o<=WS+6).length,ps=S.pris.map(T).filter(x=>x&&x.status!='done'),up=[];
  for(let o=1;o<=21&&up.length<4;o++)evs(o).filter(e=>e.cal!='Work').forEach(e=>{if(up.length<4)up.push(e)});
  const nt=notes()[0],soon=S.admin.filter(a=>a.status=='Active'&&a.date!=null&&a.date>=0&&a.date<=45).sort((x,y)=>x.date-y.date).slice(0,3),miss=S.admin.filter(a=>a.status=='Active'&&a.date==null).length;
  return `<div class="book"><div class="pg"><div class="cap">${DNF[dt(0).getDay()]}, ${dt(0).getDate()} ${MNF[dt(0).getMonth()]}</div><div class="gr"><h1>${g}</h1><div class="sn">You’ve got a ${L0<=2?'light':L0<=4?'balanced':'full'} day ahead.</div></div><hr class="rl">
